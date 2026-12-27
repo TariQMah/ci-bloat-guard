@@ -184,6 +184,7 @@ export function maskStringsAndComments(
   const ext = extname(filename).toLowerCase();
   const usesRegexLiterals = /^\.[cm]?[jt]sx?$/.test(ext);
   const usesHashComment = HASH_COMMENT_EXTENSIONS.has(ext);
+  const isJsx = ext === '.jsx' || ext === '.tsx';
 
   let inBlockComment = false;
   let inBacktick = false;
@@ -323,6 +324,12 @@ export function maskStringsAndComments(
         continue;
       }
       if (ch === "'") {
+        // Word-embedded apostrophe in JSX text (Don't, user's): not a string.
+        if (isJsx && /[A-Za-z]/.test(line[i - 1] ?? '') && /[A-Za-z]/.test(next)) {
+          out[i] = ch;
+          i += 1;
+          continue;
+        }
         inSingleQuote = true;
         i += 1;
         continue;
