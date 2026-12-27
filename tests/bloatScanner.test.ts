@@ -8,6 +8,18 @@ import {
 import { PullRequestDiffFile } from '../src/types';
 
 describe('bloatScanner', () => {
+  it('does not mask code after a JSX text apostrophe', () => {
+    const line = "render(<p>Don't panic</p>); await page.waitForTimeout(1000);";
+    const [masked] = maskStringsAndComments([{ lineNumber: 1, content: line }], 'tests/app.test.tsx');
+    expect(masked).toContain('waitForTimeout(1000)');
+  });
+
+  it('still masks single-quoted strings in tsx files', () => {
+    const line = "expect(x).toBe('time.sleep(5)');";
+    const [masked] = maskStringsAndComments([{ lineNumber: 1, content: line }], 'tests/app.test.tsx');
+    expect(masked).not.toContain('time.sleep');
+  });
+
   it('extracts accurate line numbers and preserves added lines starting with ++', () => {
     const patch = `--- a/tests/counter.test.ts
 +++ b/tests/counter.test.ts
